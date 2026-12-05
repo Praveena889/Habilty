@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Habitly - Build Better Habits</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-content">
+      <a href="#" class="logo">🌱 Habitly</a>
+      <span id="todayDate" class="date"></span>
+    </div>
+  </header>
+  <main class="container">
+    <section class="welcome">
+      <div>
+        <h1>Build better habits.</h1>
+        <p>Small steps every day lead to big changes.</p>
+      </div>
+    </section>
+    <section class="stats-grid">
+
+      <article class="stat-card">
+        <span class="stat-icon">✓</span>
+        <p>Done Today</p>
+        <h2 id="doneCount">0/5</h2>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon">🔥</span>
+        <p>Best Streak</p>
+        <h2 id="bestStreak">0 Days</h2>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon">📊</span>
+        <p>This Week</p>
+        <h2 id="weeklyProgress">0%</h2>
+        <div class="progress-track">
+          <div id="progressBar" class="progress-fill"></div>
+        </div>
+        <span id="progressLabel">Weekly progress</span>
+      </article>
+    </section>
+    <section class="weekly-section">
+      <div class="section-heading">
+        <div>
+          <h2>Weekly Activity</h2>
+          <p>Your progress throughout the week</p>
+        </div>
+      </div>
+      <div id="weeklyDays" class="weekly-days"></div>
+    </section>
+    <section class="habits-section">
+      <div class="section-heading">
+        <div>
+          <h2>My Habits</h2>
+          <p>Stay consistent and keep growing.</p>
+        </div>
+      </div>
+      <form id="habitForm" class="add-form">
+        <input
+          type="text"
+          id="habitInput"
+          placeholder="Enter a new habit..."
+          maxlength="40"
+          required
+        >
+        <button type="submit" class="add-btn">+ Add Habit</button>
+      </form>
+      <div id="habitList" class="habit-grid"></div>
+    </section>
+  </main>
+  <div id="editModal" class="modal">
+    <div class="modal-content">
+      <h2>Edit Habit</h2>
+      <input
+        type="text"
+        id="editHabitInput"
+        maxlength="40"
+        placeholder="Enter habit name"
+      >
+      <div class="modal-actions">
+        <button id="cancelEditBtn" class="cancel-btn" type="button">
+          Cancel
+        </button>
+        <button id="saveEditBtn" class="save-btn" type="button">
+          Save Changes
+        </button>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast"></div>
+  <footer>
+    Built with the CodGen Frontend Internship |
+    <a href="https://codgen.in" target="_blank">codgen.in</a>
+  </footer>
+  <script src="script.js"></script>
+</body>
+</html>
