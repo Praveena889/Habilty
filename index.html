@@ -18,6 +18,11 @@
   </header>
   <main class="container">
     <section class="welcome">
+      <section class="quote-card">
+  <h2>✨ Quote of the Day</h2>
+  <p id="dailyQuote">Loading...</p>
+  <span id="quoteAuthor"></span>
+</section>
       <div>
         <h1>Build better habits.</h1>
         <p>Small steps every day lead to big changes.</p>
@@ -62,16 +67,28 @@
           <p>Stay consistent and keep growing.</p>
         </div>
       </div>
-      <form id="habitForm" class="add-form">
-        <input
-          type="text"
-          id="habitInput"
-          placeholder="Enter a new habit..."
-          maxlength="40"
-          required
-        >
-        <button type="submit" class="add-btn">+ Add Habit</button>
-      </form>
+      
+<form id="habitForm" class="add-form">
+  <input
+    type="text"
+    id="habitInput"
+    placeholder="Enter a new habit..."
+    maxlength="40"
+    required
+  >
+
+  <div class="emoji-picker">
+    <span>Select Emoji:</span>
+    <button type="button" class="emoji-btn" data-emoji="📚">📚</button>
+    <button type="button" class="emoji-btn" data-emoji="💧">💧</button>
+    <button type="button" class="emoji-btn" data-emoji="🏃">🏃</button>
+    <button type="button" class="emoji-btn" data-emoji="🧘">🧘</button>
+    <button type="button" class="emoji-btn" data-emoji="🎯">🎯</button>
+  </div>
+
+  <button type="submit" class="add-btn">+ Add Habit</button>
+</form>
+
       <div id="habitList" class="habit-grid"></div>
     </section>
   </main>
