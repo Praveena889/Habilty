@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F8FAFC">
   <title>Habitly - Build Better Habits</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,7 +18,21 @@
   <header class="header">
     <div class="header-content">
       <a href="#" class="logo">🌱 Habitly</a>
-      <span id="todayDate" class="date"></span>
+
+      <div class="header-actions">
+        <span id="todayDate" class="date"></span>
+
+        <button
+          type="button"
+          id="themeToggle"
+          class="theme-toggle"
+          aria-label="Switch to dark mode"
+          aria-pressed="false"
+          title="Toggle dark mode"
+        >
+          🌙
+        </button>
+      </div>
     </div>
   </header>
 
@@ -91,7 +106,6 @@
         </div>
       </div>
 
-      <!-- ADD HABIT FORM -->
       <form id="habitForm" class="add-form">
 
         <input
@@ -135,7 +149,6 @@
 
       </div>
 
-      <!-- HABIT CARDS -->
       <div id="habitList" class="habit-grid"></div>
 
     </section>
@@ -172,11 +185,11 @@
 
   </div>
 
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <footer>
     Built with the CodGen Frontend Internship |
-    <a href="https://codgen.in" target="_blank">codgen.in</a>
+    <a href="https://codgen.in" target="_blank" rel="noopener noreferrer">codgen.in</a>
   </footer>
 
   <script src="script.js"></script>

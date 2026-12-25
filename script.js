@@ -1,9 +1,13 @@
 
 // ========================================
-// HABITLY - WEEK 3 JAVASCRIPT
+// HABITLY - WEEK 4 JAVASCRIPT
 // ========================================
 
+
+// ========================================
 // HTML ELEMENTS
+// ========================================
+
 const habitForm = document.getElementById("habitForm");
 const habitInput = document.getElementById("habitInput");
 const habitList = document.getElementById("habitList");
@@ -26,13 +30,127 @@ const toast = document.getElementById("toast");
 const quoteElement = document.getElementById("dailyQuote");
 const quoteAuthor = document.getElementById("quoteAuthor");
 
+const themeToggle = document.getElementById("themeToggle");
+
+
+// ========================================
+// STORAGE KEYS
+// ========================================
+
 const STORAGE_KEY = "habitlyHabits";
+const THEME_KEY = "habitlyTheme";
+
+
+// ========================================
+// APP VARIABLES
+// ========================================
 
 let habits = [];
 let editingHabitId = null;
 let selectedEmoji = "🌱";
 let currentFilter = "all";
 let toastTimer;
+
+
+// ========================================
+// DARK MODE
+// ========================================
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+
+  const isDark = theme === "dark";
+
+  if (themeToggle) {
+    themeToggle.textContent = isDark ? "☀️" : "🌙";
+
+    themeToggle.setAttribute(
+      "aria-label",
+      isDark ? "Switch to light mode" : "Switch to dark mode"
+    );
+
+    themeToggle.setAttribute("aria-pressed", String(isDark));
+
+    themeToggle.title = isDark
+      ? "Switch to light mode"
+      : "Switch to dark mode";
+  }
+
+  const themeColor = document.querySelector(
+    'meta[name="theme-color"]'
+  );
+
+  if (themeColor) {
+    themeColor.content = isDark ? "#0B1220" : "#F8FAFC";
+  }
+}
+
+
+function initializeTheme() {
+  let savedTheme = null;
+
+  try {
+    savedTheme = localStorage.getItem(THEME_KEY);
+  } catch (error) {
+    console.error("Unable to read theme preference:", error);
+  }
+
+  if (savedTheme === "light" || savedTheme === "dark") {
+    applyTheme(savedTheme);
+  } else {
+    const prefersDark = window.matchMedia(
+      "(prefers-color-scheme: dark)"
+    ).matches;
+
+    applyTheme(prefersDark ? "dark" : "light");
+  }
+}
+
+
+if (themeToggle) {
+  themeToggle.addEventListener("click", () => {
+    const currentTheme =
+      document.documentElement.dataset.theme || "light";
+
+    const newTheme =
+      currentTheme === "dark" ? "light" : "dark";
+
+    applyTheme(newTheme);
+
+    try {
+      localStorage.setItem(THEME_KEY, newTheme);
+    } catch (error) {
+      console.error("Unable to save theme preference:", error);
+    }
+
+    showToast(
+      newTheme === "dark"
+        ? "Dark mode enabled 🌙"
+        : "Light mode enabled ☀️"
+    );
+  });
+}
+
+
+// Follow system preference until the visitor chooses a theme.
+
+const colorScheme = window.matchMedia(
+  "(prefers-color-scheme: dark)"
+);
+
+colorScheme.addEventListener("change", event => {
+  let savedTheme = null;
+
+  try {
+    savedTheme = localStorage.getItem(THEME_KEY);
+  } catch (error) {
+    console.error(error);
+  }
+
+  if (!savedTheme) {
+    applyTheme(event.matches ? "dark" : "light");
+  }
+});
 
 
 // ========================================
@@ -50,12 +168,13 @@ filterButtons.forEach(button => {
   });
 });
 
+
 function updateFilterButtons() {
   filterButtons.forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.filter === currentFilter
-    );
+    const isActive = button.dataset.filter === currentFilter;
+
+    button.classList.toggle("active", isActive);
+    button.setAttribute("aria-pressed", String(isActive));
   });
 }
 
@@ -67,15 +186,25 @@ function updateFilterButtons() {
 const emojiButtons = document.querySelectorAll(".emoji-btn");
 
 emojiButtons.forEach(button => {
+  const emoji = button.dataset.emoji || button.textContent.trim();
+
+  button.setAttribute("aria-label", `Select ${emoji} emoji`);
+
+  button.setAttribute(
+    "aria-pressed",
+    String(emoji === selectedEmoji)
+  );
+
   button.addEventListener("click", () => {
-    selectedEmoji =
-      button.dataset.emoji || button.textContent.trim();
+    selectedEmoji = emoji;
 
     emojiButtons.forEach(btn => {
       btn.classList.remove("selected");
+      btn.setAttribute("aria-pressed", "false");
     });
 
     button.classList.add("selected");
+    button.setAttribute("aria-pressed", "true");
   });
 });
 
@@ -92,6 +221,7 @@ function getLocalDate(date = new Date()) {
   return `${year}-${month}-${day}`;
 }
 
+
 function getLastSevenDays() {
   const dates = [];
   const today = new Date();
@@ -104,6 +234,7 @@ function getLastSevenDays() {
 
   return dates;
 }
+
 
 function displayDate() {
   if (!todayDate) return;
@@ -228,7 +359,7 @@ function getHabitEmoji(name) {
 
 
 // ========================================
-// RENDER HABITS WITH FILTERS
+// RENDER HABITS
 // ========================================
 
 function renderHabits() {
@@ -273,15 +404,16 @@ function renderHabits() {
     return;
   }
 
-  filteredHabits.forEach(habit => {
+  filteredHabits.forEach((habit, index) => {
     const streak = calculateStreak(habit);
-
     const completed = habit.completedDates.includes(today);
 
     const card = document.createElement("article");
     card.className = "habit-card";
+    card.style.animationDelay = `${index * 0.08}s`;
 
     // Habit top
+
     const top = document.createElement("div");
     top.className = "habit-top";
 
@@ -296,18 +428,27 @@ function renderHabits() {
     top.append(emoji, name);
 
     // Streak
+
     const streakElement = document.createElement("div");
     streakElement.className = "habit-streak";
-
     streakElement.textContent =
       `🔥 ${streak} Day${streak === 1 ? "" : "s"} Streak`;
 
+    streakElement.setAttribute(
+      "aria-label",
+      `${streak} day streak`
+    );
+
     // Actions
+
     const actions = document.createElement("div");
     actions.className = "habit-actions";
 
     // Complete button
+
     const completeBtn = document.createElement("button");
+
+    completeBtn.type = "button";
 
     completeBtn.className = completed
       ? "complete-btn completed"
@@ -317,23 +458,34 @@ function renderHabits() {
       ? "✓ Completed"
       : "Complete";
 
+    completeBtn.setAttribute(
+      "aria-label",
+      `${completed ? "Undo completion of" : "Complete"} ${habit.name}`
+    );
+
     completeBtn.addEventListener("click", () => {
       toggleComplete(habit.id);
     });
 
     // Edit button
+
     const editBtn = document.createElement("button");
+    editBtn.type = "button";
     editBtn.className = "edit-btn";
     editBtn.textContent = "Edit";
+    editBtn.setAttribute("aria-label", `Edit ${habit.name}`);
 
     editBtn.addEventListener("click", () => {
       openEditModal(habit.id);
     });
 
     // Delete button
+
     const deleteBtn = document.createElement("button");
+    deleteBtn.type = "button";
     deleteBtn.className = "delete-btn";
     deleteBtn.textContent = "Delete";
+    deleteBtn.setAttribute("aria-label", `Delete ${habit.name}`);
 
     deleteBtn.addEventListener("click", () => {
       deleteHabit(habit.id);
@@ -344,6 +496,20 @@ function renderHabits() {
     card.append(top, streakElement, actions);
 
     habitList.appendChild(card);
+
+    // Streak animation
+
+    streakElement.animate(
+      [
+        { transform: "scale(0.9)" },
+        { transform: "scale(1.08)" },
+        { transform: "scale(1)" }
+      ],
+      {
+        duration: 350,
+        easing: "ease-out"
+      }
+    );
   });
 
   updateStats();
@@ -460,6 +626,7 @@ function openEditModal(id) {
   editHabitInput.focus();
 }
 
+
 saveEditBtn.addEventListener("click", function() {
   const newName = editHabitInput.value.trim();
 
@@ -494,12 +661,15 @@ saveEditBtn.addEventListener("click", function() {
   closeEditModal();
 });
 
+
 function closeEditModal() {
   editModal.classList.remove("show");
   editingHabitId = null;
 }
 
+
 cancelEditBtn.addEventListener("click", closeEditModal);
+
 
 editModal.addEventListener("click", function(event) {
   if (event.target === editModal) {
@@ -507,9 +677,14 @@ editModal.addEventListener("click", function(event) {
   }
 });
 
+
 editHabitInput.addEventListener("keydown", function(event) {
   if (event.key === "Enter") {
     saveEditBtn.click();
+  }
+
+  if (event.key === "Escape") {
+    closeEditModal();
   }
 });
 
@@ -554,6 +729,7 @@ function updateStats() {
   const today = getLocalDate();
 
   // Done Today
+
   const completedToday = habits.filter(habit =>
     habit.completedDates.includes(today)
   ).length;
@@ -562,6 +738,7 @@ function updateStats() {
     `${completedToday}/${habits.length}`;
 
   // Best Current Streak
+
   const bestStreak = habits.reduce((maximum, habit) => {
     return Math.max(maximum, calculateStreak(habit));
   }, 0);
@@ -569,6 +746,7 @@ function updateStats() {
   bestStreakElement.textContent = `${bestStreak} Days`;
 
   // Last 7 Days Progress
+
   const lastSevenDays = getLastSevenDays();
 
   const totalPossible = habits.length * 7;
@@ -638,7 +816,8 @@ function renderWeeklyActivity() {
 
     const bar = document.createElement("div");
     bar.className = "day-bar";
-    bar.style.height = `${percentage}%`;
+
+    bar.style.height = "0%";
 
     barContainer.appendChild(bar);
 
@@ -649,6 +828,12 @@ function renderWeeklyActivity() {
     day.append(name, barContainer, percentLabel);
 
     weeklyDays.appendChild(day);
+
+    // Animate chart bars from zero
+
+    requestAnimationFrame(() => {
+      bar.style.height = `${percentage}%`;
+    });
   });
 }
 
@@ -736,6 +921,8 @@ function showToast(message) {
 // ========================================
 // INITIALIZE APP
 // ========================================
+
+initializeTheme();
 
 loadHabits();
 
